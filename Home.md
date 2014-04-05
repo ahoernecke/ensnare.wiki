@@ -426,8 +426,13 @@ Ensnare works by registered a before_filter that runs for each request. This met
 
 We have tried to keep Ensnare as light-weight as possible to prevent significant performance impact. Our performance testing has resulted in the metrics below. Of course, YMMV and it's important to test the impact on your own application!
 
-
-
+Test # | w Ensnare (avg, ms) | w/o Ensnare (avg, ms) | Difference (avg, ms) | Note
+--- | --- | --- | --- | ---
+1 | 172.6 | 166.3 | 6.3 | Longer running request
+2 | 155.8 | 148.2 | 7.6 | Basic request
+3 | 155.2 | 148.7 | 6.4 | Basic request
+4 | 154.2 | 142.5 | 11.7 | Includes violation
+Avg | 159.4 | 151.4 | 8.0 |
 
 #Todo#
 We would like to see the following additions made to Ensnare (help us!):

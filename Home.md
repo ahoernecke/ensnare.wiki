@@ -269,6 +269,22 @@ config.current_user_method = :current_user
 ```
 If you are going to use the user object for trapping, you can specify the method used to retrieve the currently logged-in user.
 
+###Current User Identifier###
+```ruby
+config.current_user_identifier = :id
+```
+If you are going to use the user object for trapping, you can specify the the identifier of currently logged-in user.  This must be set if you are trapping on users.
+
+###Restrict Access to Dashboard###
+To access the dashboard this **must be set**.
+
+To prevent unnecessary users from accessing the dashboard:
+```ruby
+  config.dashboard_user_method = :current_user
+  config.dashboard_authorization_method = :admin?
+```
+ *NOTE:* you need to have a method defined to check if the user is the admin.
+
 ###Global Timer###
 ```ruby
 config.global_timer = 400000

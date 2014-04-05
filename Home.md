@@ -204,6 +204,21 @@ Please see the [recaptcha gem](https://github.com/ambethia/recaptcha/‎)
 
 Note: We don't suggest you set weight AND persist.  This response is most effective when just set as persistent.
 ```
+In order for captcha to work, Ensnare requires the 'recaptcha' gem to be installed and configured:
+
+Add the following to your Gemfile:
+
+`gem 'recaptcha'`
+
+You will also need to setup an initializer file as directed by the recaptcha gem. For example
+
+```ruby
+#config/catpcha.rb
+Recaptcha.configure do |config|
+  config.public_key  = "<snip>"
+  config.private_key = "<snip>"
+end
+```
 
 ##not_found##
 This response will result in responses as a 404 page.  404 pages may confuse application scanners about if the requested resource or request is valid.  Some scanners may remove the request from scope if they receive 404 errors.
@@ -395,16 +410,16 @@ The violations page provides raw details on the violations captured in the datab
 
 Ensnare works by registered a before_filter that runs for each request. This method does the following (depending on configuration):
 * Run the trap methods
-** Trap methods are passed attributes of the request such as the cookies and parameters for inspection
-** Trap methods may log violations, depending on the details of the request
-** Trap methods may also setup cookie values to be set for the user's session
+  * Trap methods are passed attributes of the request such as the cookies and parameters for inspection
+  * Trap methods may log violations, depending on the details of the request
+  * Trap methods may also setup cookie values to be set for the user's session
 * Determine Threshold Group
-** Ensnare will determine if the application has seen violations from the user in the based (based on session, ip, user--if configured)
-** Based on the number of violations previously, seen, ensnare determines the threshold group
+  * Ensnare will determine if the application has seen violations from the user in the based (based on session, ip, user--if configured)
+  * Based on the number of violations previously, seen, ensnare determines the threshold group
 * Run Responses (based on user's threshold group)
-** Ensnare will run all persistent responses
-** Ensnare will run other responses based on the configuration
-** If a response has run which renders or redirects, ensure will prevent the request from being fulfilled by the Rails application
+  * Ensnare will run all persistent responses
+  * Ensnare will run other responses based on the configuration
+  * If a response has run which renders or redirects, ensure will prevent the request from being fulfilled by the Rails application
 * Finish the response--If ensnare did not render a response, pass the request off to the Rails application
 
 #Performance#

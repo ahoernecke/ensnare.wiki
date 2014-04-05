@@ -67,8 +67,36 @@ With this trap, you can specify a list of paths that will trigger a violation.  
 
 ###Regular Expressions###
 With regular expressions, you can specify a pattern to match that will trigger a violation.  One way to effectively use this is to take a look at an application security scanners signature files, and add those signatures to this trap type.  
-###Custom###
-ANDY FILL ME IN WITH INFORMATION ON HOW TO TRAP ON EVERYTHING (ACCESS VIOLATIONS, CSRF TAMPERING, ETC).
+
+###Custom Traps###
+Ensnare also allows creating custom trap configurations. Custom traps should be placed in the applications lib/ensnare/traps folder. A sample can be found here: https://github.com/ahoernecke/ensnare/blob/master/test/dummy/lib/ensnare/traps/custom.rb_sample
+
+Custom traps need to implement the initialize and run methods and need to be enabled inside the config/initializers/ensnare.rb config file.
+
+###Logging Violations Outside of Traps###
+Ensnare allow logging violations from anywhere within the application. For example, you may want to log violations when a user violations the application's authorization controls. This can be done by creating a violation record (Ensnare::Violation.create) with the options (all required):
+
+* :ip_address
+* :session_id
+* :user_id
+* :violation_type (String that identifies the type of violation. ex. "Authorization failure")
+* :name (The name of the object/control/method that was violated. ex. "recipes#destroy")
+* :expected (The expected value, if any)
+* :observed (The observed value, if any) 
+* :weight (How much weight to apply to the violations.)
+
+A sample can be seen below:
+
+```ruby
+Ensnare::Violation.create(:ip_address=>request.remote_ip.to_s, 
+                        :violation_type=>"Delete Widget",
+                        :session_id=>session.try(:[],"session_id").to_s,
+                        :user_id=>current_user.id,
+                        :expected=>"None",
+                        :name=>params[:id].to_s,
+                        :observed=>"Delete",
+                        :weight=>5)
+```
 
 #Thresholds#
 Thresholds allow Ensnare to define the flexibility and handling of users that trigger violations.  One way to think about these are as a way to gauge how bad an attacker is.  The more violations that occur from a user, the more confident Ensnare can be that the user is malicious and act accordingly.
@@ -347,9 +375,27 @@ The metrics page provides you with information on where the violations are occur
 
 The violations page provides raw details on the violations captured in the database.  This is useful for profiling attacker behavior.  
 
-
 #Internals#
-ANDY FILLL ME IN
+
+Ensnare works by registered a before_filter that runs for each request. This method does the following (depending on configuration):
+* Run the trap methods
+** Trap methods are passed attributes of the request such as the cookies and parameters for inspection
+** Trap methods may log violations, depending on the details of the request
+** Trap methods may also setup cookie values to be set for the user's session
+* Determine Threshold Group
+** Ensnare will determine if the application has seen violations from the user in the based (based on session, ip, user--if configured)
+** Based on the number of violations previously, seen, ensnare determines the threshold group
+* Run Responses (based on user's threshold group)
+** Ensnare will run all persistent responses
+** Ensnare will run other responses based on the configuration
+** If a response has run which renders or redirects, ensure will prevent the request from being fulfilled by the Rails application
+* Finish the response--If ensnare did not render a response, pass the request off to the Rails application
+
+#Performance#
+
+We have tried to keep Ensnare as light-weight as possible to prevent significant performance impact. Our performance testing has resulted in the metrics below. Of course, YMMV and it's important to test the impact on your own application!
+
+
 
 
 #Todo#

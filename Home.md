@@ -10,7 +10,7 @@ In the context of Ensnare, honeytraps are bobby-traps that are implemented in th
 
 In the current release of Ensnare, these traps can be placed as benign cookies, parameters, bad paths, or even regular expressions.  
 
-The power of honey traps are in identifying a legitimate user from an attacker.  The traps are located in places transparent to a general user.  Headers and POST parameters can only be viewed with a proxy or packet capture.   Bad paths like /admin /wp-admin should never be forced browse by a legitimate user.  Expressions like <script>alert(1)</script> should also never be sent.  When we see evidence that these traps are being tampered with, Ensnare can react accordingly as defined in your **[Threshold Groups](#thresholds)**
+The power of honey traps are in identifying a legitimate user from an attacker.  The traps are located in places transparent to a general user.  Headers and POST parameters can only be viewed with a proxy or packet capture.   Bad paths like /admin /wp-admin should never be forced browse by a legitimate user.  Expressions like `<script>alert(1)</script>` should also never be sent.  When we see evidence that these traps are being tampered with, Ensnare can react accordingly as defined in your **[Threshold Groups](#thresholds)**
 
 This makes it extremely effective at reducing false positive triggers and since they will only be triggered by scanners and attackers, the number of alerts should be manageable.  
 
